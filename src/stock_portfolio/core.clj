@@ -1,7 +1,12 @@
-(ns stock-portfolio.core
-  (:gen-class))
+(ns stock_portfolio.core
+  (:require 
+    [stock_portfolio.db :as db]
+    [stock_portfolio.logic :as logic]
+    [stock_portfolio.brapi :as brapi]
+    [stock_portfolio.handler :as handler]
+  )
+)
 
 (defn -main
-  "I don't do a whole lot ... yet."
   [& args]
-  (println "Hello, World!"))
+  (println "Gerenciador de carteiras no ar!"))

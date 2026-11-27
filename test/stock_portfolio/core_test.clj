@@ -1,6 +1,6 @@
-(ns stock-portfolio.core-test
+(ns stock_portfolio.core_test
   (:require [clojure.test :refer :all]
-            [stock-portfolio.core :refer :all]))
+            [stock_portfolio.core :refer :all]))
 
 (deftest a-test
   (testing "FIXME, I fail."
