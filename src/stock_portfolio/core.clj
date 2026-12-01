@@ -1,17 +1,6 @@
 (ns stock_portfolio.core
-  (:require
+  (:require [ring.adapter.jetty :refer [run-jetty]]
+            [stock_portfolio.handler :refer [app]]))
 
-    [clojure.tools.cli :refer [parse-opts]]
-    [chesire.core :refer [parse-string]]
-    [clj-http.client :as http-client]
-
-    [stock_portfolio.db :as db]
-    [stock_portfolio.logic :as logic]
-    [stock_portfolio.brapi :as brapi]
-    [stock_portfolio.handler :as handler]
-  )
-)
-
-(defn -main
-  [& args]
-  (println "Gerenciador de carteiras no ar!"))
+(defn -main [& args]
+  (run-jetty app {:port 3000}))
