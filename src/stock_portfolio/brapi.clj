@@ -25,11 +25,11 @@
 )
 
 (defn obter-acao [ticker]
-  (let [
-        resposta (http-client/get (str api-url ticker)
-            {:query-params {"token" api-key}})
-        dados (parse-string (:body resposta) true)
-    ]
-    (formatar-acao (first (:results dados)))
-    )
-)
+  (let [resposta (http-client/get (str api-url ticker)
+                                  {:query-params {"token" api-key}
+                                   :throw-exceptions false})]
+    (when (= 200 (:status resposta))
+      (some-> (parse-string (:body resposta) true)
+              :results
+              first
+              formatar-acao))))

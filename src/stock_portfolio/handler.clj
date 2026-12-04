@@ -6,10 +6,16 @@
             [stock_portfolio.db :as db]
             [stock_portfolio.logic :as logic]))
 
+(defn consultar [ticker]
+  (if-let [acao (brapi/obter-acao ticker)]
+    {:status 200 :body acao}
+    {:status 404 :body {:erro "Ação não encontrada"}}))
+
 (defn registrar [tipo corpo]
-  (let [preco     (:ultimo-preco (brapi/obter-acao (:ticker corpo)))
-        transacao (logic/criar-transacao tipo corpo preco)]
-    {:status 201 :body (db/registrar! transacao)}))
+  (if-let [acao (brapi/obter-acao (:ticker corpo))]
+    (let [transacao (logic/criar-transacao tipo corpo (:ultimo-preco acao))]
+      {:status 201 :body (db/registrar! transacao)})
+    {:status 404 :body {:erro "Ação não encontrada"}}))
 
 (defn registrar-venda [corpo]
   (if (logic/venda-valida? (db/listar) (:ticker corpo) (:quantidade corpo))
