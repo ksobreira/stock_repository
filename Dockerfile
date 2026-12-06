@@ -22,7 +22,9 @@ COPY src src
 RUN mkdir -p resources && cp -r frontend/public resources/public
 RUN lein uberjar
 
+# ---------- 2) imagem final, só com o JRE ----------
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=build /app/target/*-standalone.jar app.jarEXPOSE 3000
+COPY --from=build /app/target/*-standalone.jar app.jar
+EXPOSE 3000
 CMD ["java", "-jar", "app.jar"]
