@@ -11,3 +11,6 @@ pom.xml.asc
 /.prepl-port
 .hgignore
 .hg/
+frontend/node_modules/
+frontend/.shadow-cljs/
+frontend/public/js/
