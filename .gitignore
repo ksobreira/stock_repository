@@ -14,3 +14,4 @@ pom.xml.asc
 frontend/node_modules/
 frontend/.shadow-cljs/
 frontend/public/js/
+resources/public/

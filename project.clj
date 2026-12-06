@@ -16,5 +16,6 @@
 
   :profiles {:dev {:dependencies [[midje "1.10.9"]
                                   [ring/ring-mock "0.4.0"]]
-                  :plugins [[lein-midje "3.2.1"]]}}
+                   :plugins [[lein-midje "3.2.1"]]}
+             :uberjar {:aot :all}}
 )

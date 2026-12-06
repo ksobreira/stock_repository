@@ -2,6 +2,7 @@
   (:require [compojure.core :refer [defroutes GET POST]]
             [compojure.route :as route]
             [ring.middleware.json :refer [wrap-json-body wrap-json-response]]
+            [ring.util.response :as resp]
             [stock_portfolio.brapi :as brapi]
             [stock_portfolio.db :as db]
             [stock_portfolio.logic :as logic]))
@@ -33,6 +34,12 @@
             {:status 201 :body (db/registrar! transacao)}))
         {:status 404 :body {:erro "Ação não encontrada"}}))))
 
+;; Página inicial do front (só existe depois do build do ClojureScript).
+;; some-> devolve nil se o arquivo não existir, e aí cai no not-found.
+(defn pagina-inicial []
+  (some-> (resp/resource-response "index.html" {:root "public"})
+          (resp/content-type "text/html; charset=utf-8")))
+
 (defroutes app-routes
   (GET "/acoes/:ticker" [ticker] (consultar ticker))
   (GET "/mercado" [limite] (mercado (or limite "20")))
@@ -45,6 +52,8 @@
                                       (or fim "9999-12-31"))})
   (GET "/saldo" []
     {:status 200 :body (logic/saldo (db/listar))})
+  (GET "/" [] (pagina-inicial))
+  (route/resources "/")
   (route/not-found "Rota não encontrada"))
 
 (def app
