@@ -1,8 +1,30 @@
 # Gerenciador de Carteira de Ações
 
+[![Demo](https://img.shields.io/badge/demo-online-brightgreen)](https://stock-repository-04ez.onrender.com/)
+
+**Demo online:** https://stock-repository-04ez.onrender.com/
+
+> A demo roda no plano gratuito da Render: o primeiro acesso depois de um tempo parado pode levar cerca de um minuto, e as transações ficam em memória (zeram quando o servidor reinicia).
+
 Projeto AV3 de Programação Funcional (T300, UNIFOR), feito inteiramente em Clojure/ClojureScript.
 
 Aplicação com **back-end** (API HTTP/JSON em Clojure) e **front-end** web (ClojureScript + Reagent) que permite consultar ações da B3, registrar compras e vendas, ver o extrato por período e acompanhar o total investido. Os preços vêm da API externa [Brapi](https://brapi.dev).
+
+## Funcionalidades
+
+- **Consultar ação:** código, nome, último preço, máximo, mínimo, abertura, fechamento anterior e hora.
+- **Comprar e vender:** o preço é buscado automaticamente e a venda é bloqueada se passar da posição.
+- **Extrato** com filtro por período.
+- **Início:** total investido, posições e últimas transações.
+- **Resumo:** gráfico de rosca, tabela de posições e totais de compras e vendas.
+- **Lista de ações do mercado** (maiores valores de mercado) para escolher o código na hora de negociar.
+
+## Tecnologias
+
+- **Back-end:** Clojure, Compojure, Ring (Jetty), clj-http e Cheshire
+- **Front-end:** ClojureScript, Reagent e shadow-cljs
+- **Dados de mercado:** API da Brapi
+- **Deploy:** Docker, na Render
 
 ## Requisitos
 
@@ -23,7 +45,7 @@ setx BRAPI_TOKEN "seu-token"
 
 Depois feche e reabra o terminal. No Linux/macOS: `export BRAPI_TOKEN="seu-token"`.
 
-## Como executar
+## Como executar (desenvolvimento)
 
 São dois terminais, ambos com o `BRAPI_TOKEN` visível.
 
@@ -42,6 +64,32 @@ npx shadow-cljs watch app
 ```
 
 Abra http://localhost:8280/index.html. O servidor de desenvolvimento do front repassa as chamadas da API para a porta 3000.
+
+## Executar como em produção
+
+Em produção, um único servidor entrega a API e o front já compilado.
+
+```bash
+cd frontend
+npx shadow-cljs release app
+cd ..
+mkdir -p resources && cp -r frontend/public resources/public
+lein uberjar
+java -jar target/stock_portfolio-0.1.0-SNAPSHOT-standalone.jar
+```
+
+Abra http://localhost:3000. A porta pode ser trocada com a variável `PORT`.
+
+Também dá pra usar o Docker:
+
+```bash
+docker build -t carteira .
+docker run -p 3000:3000 -e BRAPI_TOKEN="seu-token" carteira
+```
+
+## Deploy
+
+O deploy na Render usa o `Dockerfile` da raiz, que compila o front, gera o jar e monta uma imagem só com o Java. Basta criar um Web Service do tipo Docker apontando para este repositório e definir a variável `BRAPI_TOKEN`.
 
 ## Testes
 
@@ -80,6 +128,7 @@ O preço é buscado pela própria API na Brapi. Erros devolvem JSON com a chave 
 ## Estrutura
 
 ```
+Dockerfile
 src/stock_portfolio/
   core.clj      ponto de entrada (sobe o servidor)
   handler.clj   rotas e respostas HTTP
