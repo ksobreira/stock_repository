@@ -11,22 +11,33 @@
     {:status 200 :body acao}
     {:status 404 :body {:erro "Ação não encontrada"}}))
 
-(defn registrar [tipo corpo]
-  (if-let [acao (brapi/obter-acao (:ticker corpo))]
-    (let [transacao (logic/criar-transacao tipo corpo (:ultimo-preco acao))]
-      {:status 201 :body (db/registrar! transacao)})
-    {:status 404 :body {:erro "Ação não encontrada"}}))
+(defn mercado [limite]
+  (if-let [acoes (brapi/listar-mercado limite)]
+    {:status 200 :body acoes}
+    {:status 502 :body {:erro "Não foi possível obter o mercado"}}))
 
-(defn registrar-venda [corpo]
-  (if (logic/venda-valida? (db/listar) (:ticker corpo) (:quantidade corpo))
-    (registrar :venda corpo)
-    {:status 422 :body {:erro "Quantidade insuficiente na carteira"}}))
+;; Compra e venda passam pelo mesmo caminho: valida a quantidade, busca o
+;; preço na Brapi, aplica a regra da venda (posição) e só então registra.
+(defn negociar [tipo corpo]
+  (let [quantidade (:quantidade corpo)]
+    (if-not (logic/quantidade-valida? quantidade)
+      {:status 422 :body {:erro "Informe uma quantidade inteira maior que zero"}}
+      (if-let [acao (brapi/obter-acao (:ticker corpo))]
+        (let [codigo    (:codigo acao)
+              transacao (logic/criar-transacao tipo
+                                               (assoc corpo :ticker codigo)
+                                               (:ultimo-preco acao))]
+          (if (and (= :venda tipo)
+                   (not (logic/venda-valida? (db/listar) codigo quantidade)))
+            {:status 422 :body {:erro "Quantidade insuficiente na carteira"}}
+            {:status 201 :body (db/registrar! transacao)}))
+        {:status 404 :body {:erro "Ação não encontrada"}}))))
 
 (defroutes app-routes
-  (GET "/acoes/:ticker" [ticker]
-    {:status 200 :body (brapi/obter-acao ticker)})
-  (POST "/compra" {corpo :body} (registrar :compra corpo))
-  (POST "/venda" {corpo :body} (registrar-venda corpo))
+  (GET "/acoes/:ticker" [ticker] (consultar ticker))
+  (GET "/mercado" [limite] (mercado (or limite "20")))
+  (POST "/compra" {corpo :body} (negociar :compra corpo))
+  (POST "/venda" {corpo :body} (negociar :venda corpo))
   (GET "/extrato" [inicio fim]
     {:status 200
      :body (logic/extrato-por-periodo (db/listar)
