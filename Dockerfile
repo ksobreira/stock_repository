@@ -24,6 +24,5 @@ RUN lein uberjar
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=build /app/target/uberjar/*-standalone.jar app.jar
-EXPOSE 3000
+COPY --from=build /app/target/*-standalone.jar app.jarEXPOSE 3000
 CMD ["java", "-jar", "app.jar"]
